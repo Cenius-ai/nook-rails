@@ -1,0 +1,43 @@
+<div class="page-header">
+  <h1 class="page-title">Clients</h1>
+  <%= link_to "New Client", new_client_path, class: "btn btn-primary" %>
+</div>
+
+<% if @clients.any? %>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @clients.each do |client| %>
+          <tr>
+            <td>
+              <%= link_to client.name, client_path(client), class: "font-semibold" %>
+            </td>
+            <td><%= client.email.presence || "—" %></td>
+            <td><%= client.phone.presence || "—" %></td>
+            <td class="text-right">
+              <%= link_to "Edit", edit_client_path(client), class: "btn btn-ghost btn-sm" %>
+              <%= button_to "Delete", client_path(client), method: :delete,
+                    class: "btn btn-ghost btn-sm text-destructive",
+                    form: { data: { turbo_confirm: "Delete #{client.name}? This will also unlink their invoices." } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="empty-state card">
+    <div class="empty-state-icon">👥</div>
+    <h3>No clients yet</h3>
+    <p>Add your first client to start linking them to invoices.</p>
+    <%= link_to "Add Client", new_client_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

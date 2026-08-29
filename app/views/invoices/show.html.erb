@@ -1,0 +1,140 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Invoice <%= @invoice.invoice_number %></h1>
+    <p class="text-muted text-sm mt-1">
+      Created <%= time_ago_in_words(@invoice.created_at) %> ago
+    </p>
+  </div>
+  <div class="page-actions">
+    <% if @invoice.unpaid? || @invoice.overdue? %>
+      <%= button_to "Mark as Paid", mark_paid_invoice_path(@invoice), method: :patch,
+            class: "btn btn-primary btn-sm" %>
+    <% end %>
+    <% if @invoice.paid? %>
+      <%= button_to "Mark as Unpaid", mark_unpaid_invoice_path(@invoice), method: :patch,
+            class: "btn btn-outline btn-sm" %>
+    <% end %>
+    <%= link_to "Edit", edit_invoice_path(@invoice), class: "btn btn-outline btn-sm" %>
+    <%= button_to "Delete", invoice_path(@invoice), method: :delete,
+          class: "btn btn-destructive btn-sm",
+          form: { data: { turbo_confirm: "Delete this invoice? This cannot be undone." } } %>
+  </div>
+</div>
+
+<!-- Status Badge -->
+<div class="mb-6">
+  <% case @invoice.status
+     when "paid" %>
+    <span class="badge badge-success text-lg px-4 py-1">Paid</span>
+  <% when "overdue" %>
+    <span class="badge badge-danger text-lg px-4 py-1">Overdue</span>
+  <% else %>
+    <span class="badge badge-warning text-lg px-4 py-1">Unpaid</span>
+  <% end %>
+</div>
+
+<div class="detail-grid">
+  <div class="card p-6">
+    <div class="detail-section">
+      <h3>From</h3>
+      <p class="font-semibold"><%= current_user.business_name.presence || current_user.email %></p>
+      <% if current_user.address.present? %>
+        <p class="text-muted text-sm"><%= current_user.address %></p>
+      <% end %>
+      <% if current_user.phone.present? %>
+        <p class="text-muted text-sm"><%= current_user.phone %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <div class="detail-section">
+      <h3>Bill To</h3>
+      <% if @invoice.client %>
+        <p class="font-semibold"><%= @invoice.client.name %></p>
+        <% if @invoice.client.address.present? %>
+          <p class="text-muted text-sm"><%= @invoice.client.address %></p>
+        <% end %>
+        <% if @invoice.client.email.present? %>
+          <p class="text-muted text-sm"><%= @invoice.client.email %></p>
+        <% end %>
+      <% else %>
+        <p class="text-muted">No client assigned</p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-4 mb-6">
+  <div class="card p-4">
+    <div class="detail-section">
+      <h3>Issue Date</h3>
+      <p><%= @invoice.issue_date.strftime("%B %d, %Y") %></p>
+    </div>
+  </div>
+  <div class="card p-4">
+    <div class="detail-section">
+      <h3>Due Date</h3>
+      <p><%= @invoice.due_date.strftime("%B %d, %Y") %></p>
+    </div>
+  </div>
+</div>
+
+<!-- Line Items -->
+<div class="card mb-6">
+  <div class="card-header">Line Items</div>
+  <div class="card-body" style="padding:0">
+    <% if @line_items.any? %>
+      <div class="table-wrapper" style="border:none; border-radius:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="col-num">Qty</th>
+              <th class="col-num">Unit Price</th>
+              <th class="col-num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @line_items.each do |li| %>
+              <tr>
+                <td><%= li.description %></td>
+                <td class="col-num"><%= li.quantity %></td>
+                <td class="col-num"><%= number_to_currency(li.unit_price_dollars) %></td>
+                <td class="col-num font-semibold"><%= number_to_currency(li.line_total_dollars) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <p>No line items on this invoice.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Totals -->
+  <div class="card-footer">
+    <div class="totals-block">
+      <div class="total-row grand-total">
+        <span>Total</span>
+        <span><%= number_to_currency(@invoice.total_dollars) %></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notes -->
+<% if @invoice.notes.present? %>
+  <div class="card p-6 mb-6">
+    <div class="detail-section">
+      <h3>Notes</h3>
+      <p><%= simple_format(@invoice.notes) %></p>
+    </div>
+  </div>
+<% end %>
+
+<div class="flex gap-3">
+  <%= link_to "← Back to Invoices", invoices_path, class: "btn btn-ghost" %>
+</div>

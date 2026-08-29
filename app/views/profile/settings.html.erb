@@ -1,0 +1,53 @@
+<div class="max-w-lg mx-auto">
+  <div class="page-header">
+    <h1 class="page-title">Settings</h1>
+  </div>
+
+  <div class="card p-6 mb-6">
+    <h3 class="font-heading font-semibold mb-4 text-lg">Appearance</h3>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="font-medium">Dark Mode</p>
+        <p class="text-sm text-muted">Switch between light and dark themes. Your preference is saved automatically.</p>
+      </div>
+      <button
+        class="dark-mode-toggle"
+        id="settings-dark-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+      >
+        <span class="light-icon">☾</span>
+        <span class="dark-icon" style="display:none">☀</span>
+      </button>
+    </div>
+
+    <script>
+      (function() {
+        var btn = document.getElementById('settings-dark-toggle');
+        if (!btn) return;
+        var lightIcon = btn.querySelector('.light-icon');
+        var darkIcon = btn.querySelector('.dark-icon');
+        var html = document.documentElement;
+        function sync() {
+          var dark = html.className === 'dark';
+          lightIcon.style.display = dark ? 'none' : '';
+          darkIcon.style.display = dark ? '' : 'none';
+        }
+        sync();
+        btn.addEventListener('click', function() {
+          var dark = html.className !== 'dark';
+          html.className = dark ? 'dark' : 'light';
+          try { localStorage.setItem('nook-theme', dark ? 'dark' : 'light'); } catch(e) {}
+          sync();
+        });
+      })();
+    </script>
+  </div>
+
+  <div class="card p-6">
+    <h3 class="font-heading font-semibold mb-4 text-lg">Account</h3>
+    <p class="text-sm text-muted mb-4">Manage your profile information and password.</p>
+    <%= link_to "Edit Profile", edit_profile_path, class: "btn btn-outline" %>
+  </div>
+</div>

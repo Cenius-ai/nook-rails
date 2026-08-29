@@ -1,0 +1,97 @@
+<div class="page-header">
+  <h1 class="page-title">Invoices</h1>
+  <%= link_to "New Invoice", new_invoice_path, class: "btn btn-primary" %>
+</div>
+
+<!-- Search & Filter -->
+<div class="filter-bar">
+  <%= form_tag invoices_path, method: :get, class: "w-full" do %>
+    <div class="flex gap-3 flex-wrap items-end">
+      <div>
+        <label class="form-label text-xs">Client name</label>
+        <%= text_field_tag :search, params[:search], class: "form-input", placeholder: "Search by client name…", style: "min-width:180px" %>
+      </div>
+      <div>
+        <label class="form-label text-xs">Status</label>
+        <%= select_tag :status, options_for_select(
+              [["All", ""], ["Unpaid", "unpaid"], ["Paid", "paid"], ["Overdue", "overdue"]],
+              params[:status]
+            ), class: "form-select", style: "min-width:130px" %>
+      </div>
+      <div>
+        <label class="form-label text-xs">From</label>
+        <%= date_field_tag :date_from, params[:date_from], class: "form-input", style: "min-width:140px" %>
+      </div>
+      <div>
+        <label class="form-label text-xs">To</label>
+        <%= date_field_tag :date_to, params[:date_to], class: "form-input", style: "min-width:140px" %>
+      </div>
+      <div class="flex gap-2">
+        <%= submit_tag "Filter", class: "btn btn-secondary btn-sm" %>
+        <% if params[:search].present? || params[:status].present? || params[:date_from].present? || params[:date_to].present? %>
+          <%= link_to "Clear", invoices_path, class: "btn btn-ghost btn-sm" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<!-- Invoice List -->
+<% if @invoices.any? %>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Invoice #</th>
+          <th>Client</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th class="col-num">Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @invoices.each do |invoice| %>
+          <tr>
+            <td>
+              <%= link_to invoice.invoice_number, invoice_path(invoice), class: "font-semibold" %>
+            </td>
+            <td><%= invoice.client&.name || "—" %></td>
+            <td><%= invoice.issue_date.strftime("%b %d, %Y") %></td>
+            <td><%= invoice.due_date.strftime("%b %d, %Y") %></td>
+            <td>
+              <% case invoice.status
+                 when "paid" %>
+                <span class="badge badge-success">Paid</span>
+              <% when "overdue" %>
+                <span class="badge badge-danger">Overdue</span>
+              <% else %>
+                <span class="badge badge-warning">Unpaid</span>
+              <% end %>
+            </td>
+            <td class="col-num font-semibold"><%= number_to_currency(invoice.total_dollars) %></td>
+            <td class="text-right">
+              <%= link_to "View", invoice_path(invoice), class: "btn btn-ghost btn-sm" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="empty-state card">
+    <div class="empty-state-icon">📋</div>
+    <h3>No invoices found</h3>
+    <p>
+      <% if params[:search].present? || params[:status].present? || params[:date_from].present? || params[:date_to].present? %>
+        No invoices match your search criteria. Try adjusting your filters.
+      <% else %>
+        Create your first invoice to get started.
+      <% end %>
+    </p>
+    <% unless params[:search].present? || params[:status].present? || params[:date_from].present? || params[:date_to].present? %>
+      <%= link_to "Create Invoice", new_invoice_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+<% end %>

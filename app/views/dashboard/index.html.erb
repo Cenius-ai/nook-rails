@@ -1,0 +1,94 @@
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <div class="page-actions">
+    <%= link_to "New Invoice", new_invoice_path, class: "btn btn-primary" %>
+    <%= link_to "New Client", new_client_path, class: "btn btn-outline" %>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid mb-8">
+  <div class="stat-card">
+    <div class="stat-label">Total Invoices</div>
+    <div class="stat-value"><%= @total_invoices %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value"><%= number_to_currency(@outstanding_cents / 100.0, unit: "$") %></div>
+    <div class="stat-sub"><%= @unpaid_count + @overdue_count %> unpaid</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Paid</div>
+    <div class="stat-value"><%= number_to_currency(@paid_cents / 100.0, unit: "$") %></div>
+    <div class="stat-sub"><%= @paid_count %> invoices</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overdue</div>
+    <div class="stat-value"><%= number_to_currency(@overdue_cents / 100.0, unit: "$") %></div>
+    <div class="stat-sub"><%= @overdue_count %> invoices overdue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Status Breakdown</div>
+    <div class="flex items-center gap-3 mt-1 flex-wrap">
+      <span class="badge badge-warning"><%= @unpaid_count %> Unpaid</span>
+      <span class="badge badge-success"><%= @paid_count %> Paid</span>
+      <span class="badge badge-danger"><%= @overdue_count %> Overdue</span>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Invoices -->
+<div class="card">
+  <div class="card-header flex items-center justify-between">
+    <span>Recent Invoices</span>
+    <%= link_to "View all", invoices_path, class: "text-sm text-accent" %>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if @invoices.any? %>
+      <div class="table-wrapper" style="border:none; border-radius:0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Client</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th class="col-num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @invoices.each do |invoice| %>
+              <tr>
+                <td>
+                  <%= link_to invoice.invoice_number, invoice_path(invoice), class: "font-semibold" %>
+                </td>
+                <td><%= invoice.client&.name || "—" %></td>
+                <td><%= invoice.issue_date.strftime("%b %d, %Y") %></td>
+                <td><%= invoice.due_date.strftime("%b %d, %Y") %></td>
+                <td>
+                  <% case invoice.status
+                     when "paid" %>
+                    <span class="badge badge-success">Paid</span>
+                  <% when "overdue" %>
+                    <span class="badge badge-danger">Overdue</span>
+                  <% else %>
+                    <span class="badge badge-warning">Unpaid</span>
+                  <% end %>
+                </td>
+                <td class="col-num font-semibold"><%= number_to_currency(invoice.total_dollars) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <div class="empty-state-icon">📄</div>
+        <h3>No invoices yet</h3>
+        <p>Create your first invoice to start tracking payments and managing your freelance billing.</p>
+        <%= link_to "Create Invoice", new_invoice_path, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,89 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= @client.name %></h1>
+    <p class="text-muted text-sm mt-1">Client since <%= @client.created_at.strftime("%B %Y") %></p>
+  </div>
+  <div class="page-actions">
+    <%= link_to "Edit", edit_client_path(@client), class: "btn btn-outline btn-sm" %>
+    <%= button_to "Delete", client_path(@client), method: :delete,
+          class: "btn btn-destructive btn-sm",
+          form: { data: { turbo_confirm: "Delete this client?" } } %>
+  </div>
+</div>
+
+<div class="card p-6 mb-8">
+  <h3 class="font-heading font-semibold mb-4 text-lg">Contact Details</h3>
+  <div class="grid grid-cols-2 gap-4">
+    <% if @client.email.present? %>
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Email</span>
+        <p class="mt-1"><%= @client.email %></p>
+      </div>
+    <% end %>
+    <% if @client.phone.present? %>
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Phone</span>
+        <p class="mt-1"><%= @client.phone %></p>
+      </div>
+    <% end %>
+    <% if @client.address.present? %>
+      <div style="grid-column: 1 / -1;">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Address</span>
+        <p class="mt-1"><%= simple_format(@client.address) %></p>
+      </div>
+    <% end %>
+    <% if @client.email.blank? && @client.phone.blank? && @client.address.blank? %>
+      <p class="text-muted">No contact details provided.</p>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header flex items-center justify-between">
+    <span>Recent Invoices</span>
+    <%= link_to "View all", invoices_path(search: @client.name), class: "text-sm text-accent" %>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if @invoices.any? %>
+      <div class="table-wrapper" style="border:none; border-radius:0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Issue Date</th>
+              <th>Status</th>
+              <th class="col-num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @invoices.each do |inv| %>
+              <tr>
+                <td><%= link_to inv.invoice_number, invoice_path(inv), class: "font-semibold" %></td>
+                <td><%= inv.issue_date.strftime("%b %d, %Y") %></td>
+                <td>
+                  <% case inv.status
+                     when "paid" %>
+                    <span class="badge badge-success">Paid</span>
+                  <% when "overdue" %>
+                    <span class="badge badge-danger">Overdue</span>
+                  <% else %>
+                    <span class="badge badge-warning">Unpaid</span>
+                  <% end %>
+                </td>
+                <td class="col-num font-semibold"><%= number_to_currency(inv.total_dollars) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <p>No invoices for this client yet.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="mt-6">
+  <%= link_to "← Back to Clients", clients_path, class: "btn btn-ghost" %>
+</div>

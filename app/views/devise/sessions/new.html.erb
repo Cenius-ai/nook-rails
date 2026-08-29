@@ -1,0 +1,33 @@
+<div class="auth-container">
+  <div class="auth-card card">
+    <div class="auth-card-header">
+      <h1>Welcome to Nook</h1>
+      <p>Sign in to manage your invoices</p>
+    </div>
+
+    <div class="auth-card-body">
+      <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { data: { turbo: false } }) do |f| %>
+        <div class="form-group">
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input", placeholder: "you@example.com" %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :password, class: "form-label" %>
+          <%= f.password_field :password, autocomplete: "current-password", class: "form-input", placeholder: "••••••••" %>
+        </div>
+
+        <% if devise_mapping.rememberable? %>
+          <div class="form-group flex items-center gap-2">
+            <%= f.check_box :remember_me %>
+            <%= f.label :remember_me, class: "text-sm text-muted" %>
+          </div>
+        <% end %>
+
+        <%= f.submit "Sign in", class: "btn btn-primary w-full mt-4" %>
+      <% end %>
+    </div>
+
+    <%= render "devise/shared/links" %>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+<div class="auth-container">
+  <div class="auth-card card">
+    <div class="auth-card-header">
+      <h1>Create your account</h1>
+      <p>Start tracking invoices in seconds</p>
+    </div>
+
+    <div class="auth-card-body">
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { data: { turbo: false } }) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+
+        <div class="form-group">
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input", placeholder: "you@example.com" %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :password, class: "form-label" %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "form-input", placeholder: "Min. 6 characters" %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :password_confirmation, class: "form-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-input", placeholder: "Confirm your password" %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :business_name, "Business name (optional)", class: "form-label" %>
+          <%= f.text_field :business_name, class: "form-input", placeholder: "Your freelance business" %>
+        </div>
+
+        <%= f.submit "Create account", class: "btn btn-primary w-full mt-4" %>
+      <% end %>
+    </div>
+
+    <%= render "devise/shared/links" %>
+  </div>
+</div>

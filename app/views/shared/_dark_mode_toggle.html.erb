@@ -1,0 +1,35 @@
+<button
+  class="dark-mode-toggle"
+  id="dark-mode-toggle"
+  type="button"
+  aria-label="Toggle dark mode"
+  title="Toggle dark mode"
+>
+  <span class="light-icon">☾</span>
+  <span class="dark-icon" style="display:none">☀</span>
+</button>
+
+<script>
+(function() {
+  var toggle = document.getElementById('dark-mode-toggle');
+  var lightIcon = toggle.querySelector('.light-icon');
+  var darkIcon = toggle.querySelector('.dark-icon');
+  var html = document.documentElement;
+
+  function setTheme(dark) {
+    html.className = dark ? 'dark' : 'light';
+    lightIcon.style.display = dark ? 'none' : '';
+    darkIcon.style.display = dark ? '' : 'none';
+    try { localStorage.setItem('nook-theme', dark ? 'dark' : 'light'); } catch(e) {}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('nook-theme'); } catch(e) {}
+  var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  setTheme(dark);
+
+  toggle.addEventListener('click', function() {
+    setTheme(html.className === 'light');
+  });
+})();
+</script>

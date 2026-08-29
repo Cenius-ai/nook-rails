@@ -1,0 +1,12 @@
+<% if resource.errors.any? %>
+  <div class="mb-4 p-4 rounded-xl text-sm bg-[color-mix(in_oklab,var(--destructive)_10%,var(--background))] border border-[color-mix(in_oklab,var(--destructive)_20%,var(--border))]">
+    <h2 class="font-semibold text-destructive mb-2">
+      <%= pluralize(resource.errors.count, "error") %> prohibited this from being saved:
+    </h2>
+    <ul class="list-none space-y-1">
+      <% resource.errors.full_messages.each do |msg| %>
+        <li class="text-destructive text-sm"><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

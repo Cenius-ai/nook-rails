@@ -1,0 +1,39 @@
+<%= form_with(model: client, local: true) do |f| %>
+  <% if client.errors.any? %>
+    <div class="mb-6 p-4 rounded-xl text-sm bg-[color-mix(in_oklab,var(--destructive)_10%,var(--background))] border border-[color-mix(in_oklab,var(--destructive)_20%,var(--border))]">
+      <h2 class="font-semibold text-destructive mb-2">
+        <%= pluralize(client.errors.count, "error") %> prohibited this client from being saved:
+      </h2>
+      <ul class="list-none space-y-1">
+        <% client.errors.full_messages.each do |msg| %>
+          <li class="text-destructive text-sm"><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-input", placeholder: "Client or company name", required: true %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :email, class: "form-label" %>
+    <%= f.email_field :email, class: "form-input", placeholder: "client@example.com" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :phone, class: "form-label" %>
+    <%= f.text_field :phone, class: "form-input", placeholder: "(555) 123-4567" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :address, class: "form-label" %>
+    <%= f.text_area :address, class: "form-textarea", rows: 3, placeholder: "Street, city, state, zip…" %>
+  </div>
+
+  <div class="flex gap-3">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", clients_path, class: "btn btn-ghost" %>
+  </div>
+<% end %>
