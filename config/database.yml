@@ -1,0 +1,18 @@
+default: &default
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  adapter: sqlite3
+  database: db/storage/development.sqlite3
+  <<: *default
+
+test:
+  adapter: sqlite3
+  database: db/storage/test.sqlite3
+  <<: *default
+
+production:
+  adapter: sqlite3
+  database: db/storage/production.sqlite3
+  <<: *default
