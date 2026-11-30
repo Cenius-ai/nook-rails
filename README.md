@@ -42,7 +42,7 @@ See [`INSTALL.md`](INSTALL.md) for full setup and usage instructions.
 
 ## Architecture
 
-Folder layout: `app/`, `bin/`, `config/`, `db/`, `log/`, `public/`, `tmp/`. One command (`./install.sh`) covers dependency setup and demo-data seeding. Built in Ruby on Rails (66 files). Installation walkthrough: [`INSTALL.md`](INSTALL.md).
+Folder layout: `app/`, `bin/`, `config/`, `db/`, `log/`, `public/`, `tmp/`. One command (`./install.sh`) covers dependency setup and demo-data seeding. Built in Ruby on Rails (65 files). Installation walkthrough: [`INSTALL.md`](INSTALL.md).
 
 ## Usage guide
 
